@@ -1,4 +1,242 @@
-<!doctype html><html lang="zh-CN"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name=referrer content=no-referrer><title>掌心指挥 · Choir Cue</title><link rel="icon" href="./icon-32.png"><link rel="apple-touch-icon" href="./icon-180.png"><meta property="og:title" content="开口！合唱团 · Choir Cue"><meta property="og:image" content="https://fullstackinnoai.github.io/choir-cue/cover.jpg"><meta name="theme-color" content="#210f25">
+<!doctype html><html lang="zh-CN"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name=referrer content=no-referrer><title>掌心指挥 · Choir Cue</title><link rel="icon" href="./icon-32.png"><link rel="apple-touch-icon" href="./icon-180.png"><meta property="og:title" content="开口！合唱团 · Choir Cue"><meta property="og:image" content="https://fullstackinnoai.github.io/choir-cue/cover.jpg"><meta name="theme-color" content="#210f25"><style>#language {
+  display:none;
+  align-items:center;
+  padding:3px;
+  border:1px solid #f3b86e99;
+  border-radius:32px;
+  background:#180917ed;
+  box-shadow:0 3px 10px #17071844;
+}
+main[data-phase="home"] #language {display:inline-flex}
+#language button {
+  border:0;
+  padding:.36em .88em;
+  color:#ffe6c4;
+  background:none;
+  line-height:1.45;
+  font-weight:650;
+  letter-spacing:.015em;
+}
+#language button[aria-pressed=true] {
+  color:#441725;
+  background:linear-gradient(#ffedbe,#fabe73);
+  box-shadow:0 1px 5px #ffcc832b;
+}
+#language button:focus-visible {outline:2px solid white;outline-offset:1px}
+html:lang(en) #logo small,html:lang(en) #back small {display:none}
+html:lang(en) main[data-phase=home] #tag {font:700 1.22cqw system-ui;letter-spacing:.32em}
+html:lang(en) main[data-phase=home] #heading:has(#tag) {top:11.25%}
+html:lang(en) main[data-phase=home] #hint {letter-spacing:.055em}
+html:lang(en) main[data-phase=home] h1 {letter-spacing:.02em}
+html:lang(en) main[data-phase=play] h1,html:lang(en) main[data-phase=practice] h1 {letter-spacing:.01em}
+html:lang(en) #options button {padding:.55em .95em}
+html:lang(en) #controls {gap:.65em}
+html:lang(en) #controls button {padding:.57em 1em}
+html:lang(en) #help {letter-spacing:.01em}
+html:lang(en) #prompt {font-size:clamp(22px,4svh,34px)}
+@media(max-width:760px){
+  #language button {padding:.35em .65em}
+  html:lang(en) main[data-phase=home] #sub button {padding:.45em .75em}
+  html:lang(en) main[data-phase=home] #sub.bar {gap:4px}
+}
+</style><script>;(() => {
+  const key = 'choir-cue.language'
+  const query = new URLSearchParams(location.search).get('lang')
+  let saved
+  try { saved = localStorage.getItem(key) } catch {}
+  let lang = (query || saved) === 'en' ? 'en' : 'zh'
+  const strings = {
+    '开口！合唱团':'Choir Cue','挥一下，让整座剧院唱起来':'One wave. A whole choir.',
+    '首演三幕':'Three Acts','开始演出':'Start show','再演一场':'Play again','继续演出 · 第':'Continue · Act',' 幕':'',
+    '选关':'Select act','八人加演':'Eight-voice encore','自由排练':'Free rehearsal','回顾谢幕':'Curtain call',
+    '宣传片':'Trailer','重播宣传片':'Replay trailer','首页':'Home','声音开':'Sound on','开启声音':'Sound off','取消静音':'Unmute','静音':'Mute',
+    '暂停':'Pause','设置':'Settings','按住渐强，松开齐收':'Hold to build volume. Release to cut off.',
+    '开场动画':'Opening film','红幕拉开，聚光灯亮起':'The curtain rises and the spotlight comes on.',
+    '播放开场':'Play intro','片头原声':'Intro audio','跳过开场（Esc）':'Skip intro (Esc)','跳过':'Skip','舞台准备中…':'Setting the stage…',
+    '开启片头原声':'Unmute intro','关闭片头原声':'Mute intro','谢幕动画宣传片':'Curtain call trailer','谢幕动画':'Closing film',
+    '播放宣传片':'Play trailer','视频未加载，点此重试':'Video unavailable. Tap to retry.','返回':'Back',
+    '第一幕':'Act I','第二幕':'Act II','第三幕':'Act III','等待倒数':'Waiting for count-in','已暂停':'Paused','本幕结束':'Act complete',
+    '本机禁止存储，本次进度仅保留到关闭页面。':'Storage is disabled. Progress lasts until you close this page.',
+    '没能启动音频。请用 Chrome 打开并点击重试。':'Audio could not start. Open in Chrome and try again.',
+    '节目单　/　首演三幕':'Program / Three acts','选择演出':'Select an act','每幕 20 秒，演到曲终即可解锁下一幕。':'Finish each 20-second act to unlock the next.',
+    '最佳':'Best','未解锁':'Locked','回首页':'Main menu','剧院设置':'Theater settings','声音与画面':'Sound & graphics',
+    '轻量画面使用四态立绘。进度保存在本机浏览器。':'Lite mode uses 2D singers. Progress is saved in this browser.',
+    '八人加演人声合成':'Encore vocal synthesis','许可':'License','轻量画面':'Lite mode','减少动效':'Reduced motion','· 关':'· Off',
+    '重置进度':'Reset progress','本机存档':'Local save','清除所有演出记录？':'Erase all progress?','三幕成绩与解锁进度将被清除。':'All scores and unlocked acts will be lost.',
+    '取消':'Cancel','确定清除':'Erase progress','完成':'Done','不计分 · 可循环':'Loop · No score','选择指挥方式':'Choose your controls',
+    '排练不会解锁关卡。':'Rehearsal does not unlock acts.','可选手机扫码或蓝牙手表。首次连接请先试挥。':'Use the keyboard, scan with a phone or pair a watch. Test your first cue before starting.',
+    '键鼠开演':'Keyboard & mouse','手机扫码':'Scan with phone','连接手表 · 蓝牙':'Bluetooth watch','试音 · D 或点角色':'Sound check · Press D or click a singer',
+    '试音':' sound check','当前静音':'Muted','点其他角色也能试音':'Click another singer to listen',
+    '两个人的歌':'A Song for Two','开始倒数':'Start count-in','再听示范':'Replay example','两短一跳':'Two Notes and a Leap','谁在撑住旋律':'Who Holds the Tune?',
+    '主唱和害羞的和声':'Lead & shy harmony','爱打瞌睡的低音':'Sleepy bass','停不下来的嘴鼓':'Nonstop beatbox',
+    '两个人唱不同的音，也能和在一起。':'Two different pitches can make one harmony.',
+    '低音唱得低，能托住上面的旋律。':'Listen for the low voice supporting the melody.',
+    '声音一点点变响，叫作渐强。':'A gradual rise in volume is called a crescendo.',
+    '主唱':'Lead','和声':'Harmony','低音':'Bass','嘴鼓':'Beatbox','男中音':'Baritone','男高音':'Tenor','女中音':'Mezzo','女高音':'Soprano',
+    '空格':'Space','全收':'Cut off','结束排练':'End rehearsal','演出暂停':'Show paused',
+    '已冻结进度。重新连接并试挥，或切换到键鼠。':'Show paused. Reconnect and test a cue, or switch to keyboard.',
+    '已暂停计时。继续前会给预备拍，渐强需重新按住。':'Listen for the count-in when you resume. Hold again for the crescendo.',
+    '重连并校准':'Reconnect & calibrate','继续':'Resume','改用指挥棒':'Use baton','重新开始':'Restart','低音加入':'Bass joins','嘴鼓加入':'Beatbox joins',
+    '全员谢幕':'Curtain call','在场':'Audience','分':'pts','这次没有开口':'No voices yet','时机':'Timing','完整度':'Coverage','渐强':'Crescendo',
+    '缺唱':'Missed','多唱':'Extra','秒':'s','下一幕':'Next act','返回试音':'Sound check','再演一次':'Play again',
+    '全团谢幕　·　三幕演出完成':'Curtain call · All three acts complete','谢谢指挥！':'Bravo, maestro!','双人':'Duet','三人':'Trio','四人':'Quartet',
+    '正好！':'Perfect!','早了':'Early','晚了':'Late','抬腕保持':'Lift and hold','按住空格':'Hold Space','横挥或点收声':'Sweep or tap Cut','横挥或按蓝键':'Sweep or press blue','松手':'Release',
+    '自由排练　·　不计分':'Free rehearsal · No score','预备':'Ready','下顿':'Flick down','开口':' in','预备拍后回到刚才的乐句':'Resume after the count-in.',
+    '下顿点名，横挥全收':'Flick to cue, sweep to cut','随心唱一段':'Make it your own','抬腕渐强，放回只恢复力度':'Lift to build volume. Lower to return to normal.',
+    '点歌手开关声部，松开空格只恢复力度':'Click singers to toggle voices. Release Space to lower the volume.',
+    '向下拉主唱，听「呜」变「啊」':'Drag the lead down to turn “oo” into “ah”.','就位':' ready','准备':'Get ready',
+    '收！横挥':'Sweep now!','收！松开空格':'Release Space!','收！点一下空格':'Tap Space!','漂亮！':'Bravo!','谢幕':'Curtain call',
+    '准备横挥':'Get ready to sweep','保持住':'Keep holding','准备抬腕':'Get ready to lift','准备空格':'Get ready for Space','叫歌手开口':'Cue a singer',
+    '准备拉嘴':'Get ready to drag','向下拉主唱':'Drag the lead down','按住粉色歌手往下拉，听「呜」变「啊」':'Drag the pink singer down to change “oo” to “ah”.',
+    '听拍子':'Feel the beat','独唱':'Solo','双人合唱':'Duet','三人合唱':'Trio','全团开口':'Full Choir','来得及，补上这一声':'Still time to cue the missing voice!',
+    '听听大家的声音':'Listen to the voices blend.','先松开，等金色按键亮起':'Release. Wait for gold.','暂时不用按':'Wait','先松开':'Release first',
+    '现在按住':'Hold now','保持按住':'Keep holding','现在松开！':'Release now!','点一下收声':'Tap to cut','齐收':'Cut together','已收声':'Cut off','拍':'beats',
+    '渐强中':'Building','保持':'Hold','抬腕渐强 · 横挥全收':'Lift to build · Sweep to cut','按住渐强':'Hold to build','已离开演出窗口':'Window inactive','切回后继续':'Return to resume',
+    '漏了':'Missed the ','，它吸气抬头时就可以点名。':'. Cue them as they look up to breathe.',
+    '听见':'Hear the ','的尾音了吗？下次等大家一起眯眼，金环合拢就收声。':' holding on? Cut when the gold ring closes.',
+    '唱到一半停了，点一次就能一直唱。':' stopped early. One tap keeps the voice singing.',
+    '看到「渐强」后保持力度，直到全团收声。':'Hold the crescendo until the final cutoff.',
+    '这一拍收得漂亮！再试试主唱的长音。':'Great cutoff! Try shaping the long lead note next.',
+    '还没听到歌声，先试音再开演。':'No voices yet. Try a sound check first.',
+    '唱亮夜空':'Light Up the Sky','谁还没张嘴？':"Who’s Still Quiet?",'中文小剧场　·　轮唱与抢拍':'Mandarin comedy · A round with a twist',
+    '中文':'Mandarin','日本語':'Japanese','回主场':'Main menu','看示范':'Watch demo','连接指挥棒':'Pair baton','点名':'Cue',
+    '换曲':'Switch song','我来指挥':'Conduct','重看示范':'Replay demo','点歌手试唱　·　演出时按 C 逐个点名，尾声按住空格再松开':'Click a singer to listen · Press C to cue each voice · Hold Space, then release to finish',
+    '音频载入失败':'Audio unavailable','请使用桌面 Chrome 重新打开加演。':'Reopen the encore in desktop Chrome.',
+    '独听':'Solo','试唱中　·　点其他歌手切换声部':'Sound check · Click another singer to switch voices','重来':'Restart','回加演':'Encore menu',
+    '继续时先听预备拍。':'Listen for the count-in.','谢谢聆听！':'Thanks for listening!','再试一次':'Try again',
+    '示范结束　·　轮到你来指挥了':'Demo complete · Your turn to conduct','八声部齐收，漂亮！':'All eight voices together. Bravo!',
+    '示范谢幕':'Demo complete','位开唱':'voices cued','八人合唱':'All eight voices','示范中':'Demo','指挥中':'Conducting',
+    '按 C 或':'Press C or','入场':' in','抬腕渐强':'Lift to build','横挥或蓝键':'Sweep or press blue','松开空格':'Release Space',
+    '点一下空格':'Tap Space','松开！':'Release!','点一下':'Tap','按住':'Hold','跟上预备拍':'Follow the count-in','全团收声':'All voices off',
+    '两拍后渐强':'Build in two beats','看歌手抬头，向下顿一下':'Flick down as the singer looks up','歌手抬头时点名':'Cue each singer as they look up',
+    '自动示范':'Demo','收声':'Cut','全团渐强':'Full crescendo','听听每个声部':'Listen to each voice','还没到，先松开':'Too soon. Release first.',
+    '合唱团':'Choir','全团':'Full choir','齐收！':'Together!','收！':'Cut!','准备继续':'Ready to resume','！':'!','。':'.',
+    '请选择蓝牙手表':'Select a Bluetooth watch','未选择手表，可重新选择':'No watch chosen. Try again.',
+    '未找到蓝牙接口，请用桌面 Chrome 从 localhost 打开':'Bluetooth unavailable. Open the site directly in desktop Chrome.',
+    '请用手机扫描二维码':'Scan the code with your phone','连接中…':'Connecting…','已连接，等待设备数据':'Connected · Waiting for data',
+    '已握手，等待试挥':'Connected · Try a flick','心跳正常，等待试挥':'Ready · Try a flick','已收到下顿 · 试挥成功':'Flick detected · Ready',
+    '未连接':'Disconnected','未收到设备响应':'No device response','连接已中断':'Connection lost','设备已重启':'Device restarted','试挥成功　·　收到':'Test passed · Received',
+    '等待手机':'Waiting for phone','EMQX 公共中继 · 消息加密':'Encrypted via public EMQX relay','正在连接配对服务…':'Connecting to pairing service…',
+    '手机已连接 · 点名试音':'Connected · Tap Cue on your phone','试音成功 · 点击准备好了':'Test passed · Click Ready',
+    '无法配对，请刷新二维码或切换键鼠':'Pairing failed. Refresh the code or use the keyboard.','指挥棒已就绪':'Baton ready',
+    '手机指挥':'Phone conductor','扫码连接':'Scan to connect','正在准备二维码…':'Preparing code…','继续演出':'Resume show','准备好了':'Ready',
+    '刷新二维码':'Refresh QR','切换键鼠':'Use keyboard','手机指挥二维码':'Phone pairing code','指挥棒　/　蓝牙':'Baton / Bluetooth','连接与校准':'Pair & calibrate',
+    '点击「选择手表」，选中':'Click Select watch and choose','按黄键，握稳至手表显示':'Press yellow and hold still until the watch shows',
+    '向下顿一下，听主唱回应。抬腕渐强，横挥或蓝键全收。':'Flick down to cue the lead. Lift to build volume. Sweep sideways or press blue to cut.',
+    '选择手表':'Select watch','重连':'Retry','指挥棒':'Baton','回到 READY 并试挥后再继续，也可直接使用键鼠。':'Wait for READY and test a flick, or use the keyboard.',
+    '重新连接':'Reconnect','试音成功 · 看电脑':'Test passed · Check the stage','正在配对…':'Pairing…','扫码后点名试音':'Scan and tap Cue',
+    '已连接，请在手机点名':'Connected · Tap Cue on your phone','试音成功，可以开始倒数':'Test passed · Start the count-in','连接失败，请刷新二维码':'Connection failed. Refresh the QR code.',
+    '选择 Choir Baton，等待蓝牙通知。':'Select Choir Baton and wait for a signal.','已连接，等待手表信号。':'Connected. Waiting for the watch.',
+    '手表显示 READY 后，向下顿一次。':'Flick down once when the watch shows READY.','试挥成功。下顿点名，抬腕渐强，横挥或蓝键齐收。':'Ready. Flick to cue, lift to build, sweep or press blue to cut.',
+    '请用桌面 Chrome 经 localhost 打开，或切换键鼠。':'Open directly in desktop Chrome or use the keyboard.',
+    '已取消选择，可再试一次。':'Selection canceled. Try again.','没有收到设备数据，请重试。':'No device data. Try again.',
+    '连接已中断，请重试。':'Connection lost. Try again.','手表已重启，请重新连接。':'Watch restarted. Reconnect to continue.',
+    '请选择手表':'Select a watch','看舞台':'Watch the stage','蓝牙指挥棒':'Bluetooth baton','准备二维码…':'Preparing QR code…',
+    '选择 Choir Baton。黄键校准，显示 READY 后试挥一次。':'Select Choir Baton. Press yellow to calibrate. Flick once at READY.',
+    '切回键鼠':'Use keyboard','指挥棒已断开':'Baton disconnected','重新试挥后继续，或切换键鼠。':'Test another flick or switch to keyboard.',
+    '掌心指挥':'Pocket conductor','正在连接舞台…':'Connecting to stage…','请保持电脑上的二维码窗口开启':'Keep the QR code open on your computer.',
+    '轻点 · 下一位开口':'Tap for the next voice','松开仍唱':'Release to soften','全体收声':'Cut','轻点齐收':'Stop all voices','切换到体感指挥':'Use motion controls',
+    '仅传指挥事件与舞台提示':'Only cues and stage prompts are sent','舞台已连接':'Stage connected','点名试音':'Test your cue','轻点一次，再到电脑上开始演出':'Tap Cue once, then start on your computer.',
+    '请重新扫码':'Scan again','打开电脑游戏，选择手机扫码':'Open the game and choose Scan with phone.','请在电脑刷新二维码，检查网络后重新扫码':'Check your connection and refresh the QR code on your computer.',
+    '已发送':'Sent','恢复力度':'Normal volume','看电脑舞台':'Watch the stage','等待试音确认':'Waiting for confirmation','向下轻顿':'Flick down','轻点下方点名':'Tap Cue below',
+    '进场':' in','保持渐强':'Keep building','开始渐强':'Build volume','按住渐强键':'Hold the build button','准备齐收':'Get ready to cut','现在齐收':'Cut now!',
+    '向侧面轻挥':'Sweep sideways','点全体收声':'Tap Cut','跟随电脑上的节拍提示':'Follow the beat on your computer.',
+    '已切换触控':'Touch controls on','没有动作权限，仍可触控指挥':'Motion unavailable. Touch controls are on.','切换到触控指挥':'Use touch controls',
+    '握稳手机':'Hold still','保持静止完成校准':'Keep your phone still to calibrate.','下顿点名 · 抬腕渐强 · 横挥齐收':'Flick to cue · Lift to build · Sweep to cut',
+    '未能校准，已恢复触控':'Calibration failed. Touch controls restored.','看电脑确认试音':'Check your computer for confirmation.',
+    '扫码配对手机':'Scan to pair your phone','用手机相机扫码 · 保持亮屏':'Scan with your camera · Keep your screen on',
+  }
+  const captions = {
+    '听星星在唱':'Hear the stars sing','把夜空点亮':'Light up the night sky','ほしのこえ':'The voices of the stars',
+    'きみにとどけ':'May they reach you','八颗星闪亮':'Eight stars shining bright','ひとつのうた':'One song',
+    '一起唱':'Sing together','うたおう':'Let’s sing','谁还没张嘴':'Who’s still quiet?','我呀':'Me!',
+    '我也来':'Count me in!','还有我':'Me too!','啊哈':'Aha!','一起开口唱':'Let’s all sing together!'
+  }
+  const words = new RegExp(Object.keys(strings).sort((a,b)=>b.length-a.length).join('|'),'gu')
+  function translate(value) {
+    if(lang!=='en' || typeof value!=='string' || !/[一-鿿。！]/.test(value)) return value
+    const timing=value.match(/^(.+)(进场|收声)(早|晚)了 ([\d.]+) 秒。$/)
+    if(timing)return translate(timing[1])+' '+(timing[2]==='进场'?'came in':'cut off')+' '+timing[4]+' s '+(timing[3]==='早'?'early':'late')+'.'
+    return value.replace(/· 开(?!口)/g,'· On').replace(/(主唱|和声|低音|嘴鼓|男中音|男高音|女中音|女高音)准备/g,'$1 ready')
+      .replace(words,w=>strings[w]).replace(/　/g,' ').replace(/\b1 beats\b/g,'1 beat')
+  }
+  window.ChoirLocale = {
+    translate,
+    caption(line, original) {
+      if(lang!=='en')return original
+      return captions[line.text || line.tokens.join('')] || (line.lang==='英' ? '' : translate(original))
+    }
+  }
+  // Track source labels on the current page only. Preserve sung syllables and all game state.
+  const original=new WeakMap()
+  function update(node,attr){
+    const value=attr ? node.getAttribute(attr) : node.data
+    if(!value || !value.trim())return
+    if(!attr && node.parentElement?.id==='tag' && /^(CHOIR CUE|A CAPPELLA)$/.test(value)){
+      const next=lang==='en'?'A CAPPELLA':'CHOIR CUE'
+      if(value!==next)node.data=next
+      return
+    }
+    const record=original.get(node)||{}
+    let source=record[attr]?.rendered===value ? record[attr].source : value
+    if(!/[一-鿿。！]/.test(source))return
+    const rendered=translate(source)
+    record[attr]={source,rendered}
+    original.set(node,record)
+    if(rendered!==value){
+      if(attr)node.setAttribute(attr,rendered)
+      else node.data=rendered
+    }
+  }
+  const attrs=['title','aria-label','alt']
+  function scan(node){
+    if(node.nodeType===3){
+      if(!node.parentElement?.closest('script,style,[data-lyric],#language'))update(node,'')
+      return
+    }
+    if(node.nodeType!==1 || node.matches('script,style,[data-lyric],#language'))return
+    for(const attr of attrs)if(node.hasAttribute(attr))update(node,attr)
+    for(const child of node.childNodes)scan(child)
+  }
+  const root=document.documentElement
+  root.lang=lang==='en'?'en':'zh-CN'
+  const observer=new MutationObserver(records=>{
+    for(const record of records){
+      if(record.type==='attributes')update(record.target,record.attributeName)
+      else if(record.type==='characterData')scan(record.target)
+      else for(const child of record.addedNodes)scan(child)
+    }
+  })
+  observer.observe(root,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:attrs})
+  scan(document.querySelector('title'))
+  document.addEventListener('DOMContentLoaded',()=>{
+    const nav=document.querySelector('main nav')
+    if(!nav)return
+    const bar=document.createElement('div')
+    bar.id='language'
+    bar.setAttribute('role','group')
+    bar.innerHTML='<button type="button" lang="zh-CN" value="zh">中文</button><button type="button" lang="en" value="en">English</button>'
+    nav.prepend(bar)
+    function choose(next){
+      lang=next
+      root.lang=lang==='en'?'en':'zh-CN'
+      bar.setAttribute('aria-label',lang==='en'?'Language':'语言')
+      for(const button of bar.children)button.setAttribute('aria-pressed',String(button.value===lang))
+      try{localStorage.setItem(key,lang)}catch{}
+      scan(document.querySelector('title'))
+      scan(document.body)
+    }
+    for(const button of bar.children)button.onclick=()=>{
+      if(query && location.protocol!=='file:'){const url=new URL(location.href);url.searchParams.delete('lang');history.replaceState(null,'',url)}
+      choose(button.value)
+    }
+    window.addEventListener('pageshow',event=>{
+      if(event.persisted)try{choose(localStorage.getItem(key)||lang)}catch{}
+    })
+    choose(lang)
+  })
+})()
+</script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 28%,#522151,#210f25 55%,#100b15);color:#fff6df;font:16px system-ui;text-align:center;min-height:100svh;display:grid;place-items:center;user-select:none;-webkit-user-select:none}main{width:min(100%,480px);padding:20px 22px 28px}header{font:bold 13px Georgia;letter-spacing:.25em;color:#ffd992}#state{margin:12px;font-size:14px;color:#bcfdb1}img{width:min(45vw,27svh);border-radius:32%;box-shadow:0 12px 44px #ff4b9f35;transition:transform .14s}img.up{transform:scale(1.09)}h1{font-size:clamp(26px,5svh,42px);margin:12px auto 4px}p{font-size:14px;color:#edd0df;margin:0 auto 18px;line-height:1.6}button{touch-action:none;font:700 18px system-ui;border:1px solid #f3bb8f70;background:#442039;color:inherit;border-radius:22px;min-height:60px;cursor:pointer;width:100%;-webkit-touch-callout:none}button:active,.down{transform:scale(.97);filter:brightness(1.3)}#tap{background:#ffe190;color:#39142c;font-size:27px;min-height:clamp(76px,14svh,120px)}#cut{background:#bd3459}section{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}small{display:block;font-weight:500;font-size:13px}#mode,#retry{font-size:15px;margin-top:14px;min-height:46px;background:#ffffff0a}#info{margin:14px 0 0;font-size:13px} [hidden]{display:none!important}
 </style>
@@ -8,4 +246,4 @@
 <section><button id="hold">按住渐强<small>松开仍唱</small></button><button id="cut">全体收声<small>轻点齐收</small></button></section></div>
 <button id="mode">切换到体感指挥</button></div><button hidden id="retry" onclick="location.reload()">重新连接</button>
 <p id="info">EMQX 公共中继 · 消息加密 · 仅传指挥事件与舞台提示</p></main>
-<script src="relay.js"></script><script src="link.js"></script><script src="phone.js"></script></html>
+<script src="relay.js"></script><script src="link.js?v=019"></script><script src="phone.js"></script></html>
