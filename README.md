@@ -35,3 +35,7 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+## v018 · 指挥方式
+
+建议用桌面 Chrome 直接打开试玩链接并开启声音。键鼠可独立游玩。选择「手机扫码」后用手机相机扫码，点名试音，回电脑开始。手机需要联网，体感模式需传感器授权。二维码含临时密钥，请勿转发。EMQX 公共中继转发加密的控制消息和舞台提示，网络延迟可能影响判定。也可用支持 Web Bluetooth 的浏览器连接已刷入 Choir Baton 兼容固件的 M5Stack StopWatch。
